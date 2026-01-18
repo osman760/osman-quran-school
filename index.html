@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Progress</title>
+
+<style>
+body{
+  font-family:Tahoma;
+  background:#f3f6f4;
+  margin:0;
+}
+header{
+  background:#0f3d2e;
+  color:white;
+  padding:20px;
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+header img{
+  width:90px;
+}
+.container{
+  max-width:600px;
+  margin:30px auto;
+  background:white;
+  padding:25px;
+  border-radius:10px;
+  box-shadow:0 6px 15px rgba(0,0,0,.1);
+}
+input,select,button{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+}
+button{
+  background:#c9a24d;
+  border:none;
+  font-size:16px;
+  cursor:pointer;
+}
+.result{
+  margin-top:20px;
+  display:none;
+  border-top:1px solid #ddd;
+  padding-top:15px;
+}
+.label{
+  font-weight:bold;
+  color:#0f3d2e;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="logo.png">
+  <div>
+    <h2>Osman Bin Affan Quran Center</h2>
+    <div id="subTitle">Student Progress Tracking</div>
+  </div>
+</header>
+
+<div class="container">
+  <select id="lang" onchange="setLang()">
+    <option value="en">English</option>
+    <option value="ar">العربية</option>
+    <option value="so">Soomaali</option>
+  </select>
+
+  <input id="studentId" placeholder="Enter Student ID">
+  <button onclick="search()">Search</button>
+
+  <div class="result" id="result">
+    <p><span class="label" id="l_name">Name:</span> <span id="name"></span></p>
+    <p><span class="label" id="l_course">Course:</span> <span id="course"></span></p>
+    <p><span class="label" id="l_fees">Remaining Fees:</span> <span id="fees"></span></p>
+  </div>
+</div>
+
+<script>
+const URL="https://script.google.com/macros/s/AKfycbzqI8HbnAyX0j4QIYzVAwsNIz42k8CAz2y0fY3zGgsSNPI2qGnMkBEiZzrtrpx5RF3TRQ/exec";
+
+function search(){
+  fetch(URL+"?id="+studentId.value)
+  .then(r=>r.json())
+  .then(d=>{
+    if(!d){
+      alert("Student not found");
+      return;
+    }
+    name.textContent=d.name;
+    course.textContent=d.course;
+    fees.textContent=d.remaining;
+    result.style.display="block";
+  });
+}
+
+function setLang(){
+  const l=lang.value;
+  if(l==="ar"){
+    subTitle.textContent="متابعة تقدم الطالب";
+    studentId.placeholder="أدخل رقم الطالب";
+    l_name.textContent="الاسم:";
+    l_course.textContent="البرنامج:";
+    l_fees.textContent="المتبقي:";
+  }
+  if(l==="so"){
+    subTitle.textContent="La socodka ardayga";
+    studentId.placeholder="Geli lambarka ardayga";
+    l_name.textContent="Magaca:";
+    l_course.textContent="Barnaamijka:";
+    l_fees.textContent="Haraaga:";
+  }
+  if(l==="en"){
+    subTitle.textContent="Student Progress Tracking";
+    studentId.placeholder="Enter Student ID";
+    l_name.textContent="Name:";
+    l_course.textContent="Course:";
+    l_fees.textContent="Remaining Fees:";
+  }
+}
+</script>
+
+</body>
+</html>

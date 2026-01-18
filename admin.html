@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+
+<style>
+body{
+  font-family:Tahoma;
+  background:#f0f3f2;
+  margin:0;
+}
+.login, .panel{
+  max-width:700px;
+  margin:40px auto;
+  background:white;
+  padding:25px;
+  border-radius:10px;
+  box-shadow:0 6px 15px rgba(0,0,0,.15);
+}
+input,button{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+}
+button{
+  background:#0f3d2e;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+.hidden{display:none}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:20px;
+}
+th,td{
+  border:1px solid #ccc;
+  padding:8px;
+  text-align:center;
+}
+th{
+  background:#c9a24d;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginBox">
+  <h2>Admin Login</h2>
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- PANEL -->
+<div class="panel hidden" id="panel">
+  <h2>Admin Dashboard</h2>
+
+  <input id="sid" placeholder="Student ID">
+  <input id="sname" placeholder="Student Name">
+  <input id="scourse" placeholder="Course">
+  <button onclick="addStudent()">Add Student</button>
+
+  <button onclick="load()">Refresh List</button>
+  <button onclick="download()">Download Excel</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Course</th>
+        <th>Attendance</th>
+        <th>Delete</th>
+      </tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+</div>
+
+<script>
+const URL="https://script.google.com/macros/s/AKfycbzqI8HbnAyX0j4QIYzVAwsNIz42k8CAz2y0fY3zGgsSNPI2qGnMkBEiZzrtrpx5RF3TRQ/exec";
+const PASS="admin1999";
+
+function login(){
+  if(password.value !== PASS){
+    alert("Wrong password");
+    return;
+  }
+  loginBox.classList.add("hidden");
+  panel.classList.remove("hidden");
+  load();
+}
+
+function addStudent(){
+  fetch(URL,{
+    method:"POST",
+    body:JSON.stringify({
+      action:"add",
+      id:sid.value,
+      name:sname.value,
+      course:scourse.value
+    })
+  }).then(()=>{
+    sid.value="";
+    sname.value="";
+    scourse.value="";
+    load();
+  });
+}
+
+function load(){
+  fetch(URL+"?action=list")
+  .then(r=>r.json())
+  .then(d=>{
+    list.innerHTML="";
+    d.forEach(s=>{
+      list.innerHTML+=`
+      <tr>
+        <td>${s.id}</td>
+        <td>${s.name}</td>
+        <td>${s.course}</td>
+        <td>
+          <button onclick="att('${s.id}','Present')">✔</button>
+          <button onclick="att('${s.id}','Absent')">✖</button>
+        </td>
+        <td>
+          <button onclick="del('${s.id}')">🗑</button>
+        </td>
+      </tr>`;
+    });
+  });
+}
+
+function att(id,status){
+  fetch(URL,{
+    method:"POST",
+    body:JSON.stringify({
+      action:"attendance",
+      id:id,
+      status:status
+    })
+  }).then(load);
+}
+
+function del(id){
+  if(!confirm("Delete student?"))return;
+  fetch(URL,{
+    method:"POST",
+    body:JSON.stringify({
+      action:"delete",
+      id:id
+    })
+  }).then(load);
+}
+
+function download(){
+  window.open(URL+"?action=excel");
+}
+</script>
+
+</body>
+</html>
